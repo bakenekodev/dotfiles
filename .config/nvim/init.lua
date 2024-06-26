@@ -74,6 +74,7 @@ require("telescope").load_extension("fzf")
 
 -- base
 
+vim.cmd("set background=light")
 vim.cmd("colorscheme tokyobones")
 vim.cmd("set number")
 
@@ -200,12 +201,12 @@ wk.register({
 		},
 		t = {
 			name = "Test",
-			t = { "<cmd>lua require('neotest').run.run()<cr>", "Nearest" },
+			b = { "<cmd>lua require('neotest').run.run()<cr>", "Nearest" },
 			f = { "<cmd>lua require('neotest').run.run(vim.fn.expand('%'))<cr>", "File" },
 			i = { "<cmd>lua require('neotest').output.open()<cr>", "Inspect" },
 			n = { "<cmd>lua require('neotest').jump.next({ status = 'failed' })<CR>", "Next" },
 			o = { "<cmd>lua require('neotest').su.next({ status = 'passed' })<CR>", "Next" },
-			b = {
+			t = {
 				function()
 					vim.cmd("w")
 					local file = vim.fn.expand("%") .. ":" .. vim.fn.line(".")
@@ -219,6 +220,7 @@ wk.register({
 })
 
 wk.register({
+	["<leader>r"] = { "<cmd>lua require('ror.commands').list_commands()<cr>", "RoR Menu" },
 	["<leader>c"] = { "<cmd>BufferClose<cr>", "Close" },
 	["<leader>f"] = { "<cmd>FzfLua files<cr>", "Files" },
 	["<leader>h"] = { "<cmd>noh<cr>", "Turn off highlighting" },

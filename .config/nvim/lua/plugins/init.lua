@@ -136,11 +136,6 @@ return {
 		opts = {},
 	},
 	{
-		"nvim-treesitter/nvim-treesitter-context",
-		enabled = true,
-		opts = { mode = "cursor", max_lines = 7 },
-	},
-	{
 		"stevearc/dressing.nvim",
 		opts = {},
 	},
@@ -161,7 +156,11 @@ return {
 	{
 		"nvim-lualine/lualine.nvim",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
-		opts = {},
+		opts = {
+			sections = {
+				lualine_c = { { "filename", path = 1 } },
+			},
+		},
 	},
 	{ "lukas-reineke/indent-blankline.nvim", main = "ibl", opts = {} },
 	{
@@ -243,5 +242,68 @@ return {
 	"wsdjeg/vim-fetch",
 	"RRethy/nvim-treesitter-endwise",
 	"sindrets/diffview.nvim",
-  { "m4xshen/autoclose.nvim", opts = {} },
+	{
+		"windwp/nvim-autopairs",
+		event = "InsertEnter",
+		config = true,
+		-- use opts = {} for passing setup options
+		-- this is equalent to setup({}) function
+	},
+	{ "andersevenrud/nvim_context_vt", opts = {
+		min_rows = 7,
+	} },
+	{ "mcchrish/zenbones.nvim", dependencies = "rktjmp/lush.nvim" },
+	{
+		"epwalsh/obsidian.nvim",
+		version = "*", -- recommended, use latest release instead of latest commit
+		lazy = true,
+		ft = "markdown",
+		-- Replace the above line with this if you only want to load obsidian.nvim for markdown files in your vault:
+		-- event = {
+		--   -- If you want to use the home shortcut '~' here you need to call 'vim.fn.expand'.
+		--   -- E.g. "BufReadPre " .. vim.fn.expand "~" .. "/my-vault/**.md"
+		--   "BufReadPre path/to/my-vault/**.md",
+		--   "BufNewFile path/to/my-vault/**.md",
+		-- },
+		dependencies = {
+			-- Required.
+			"nvim-lua/plenary.nvim",
+
+			-- see below for full list of optional dependencies 👇
+		},
+		opts = {
+			workspaces = {
+				{
+					name = "personal",
+					path = "~/vaults/personal",
+				},
+				{
+					name = "work",
+					path = "~/vaults/work",
+				},
+			},
+		},
+	},
+
+	{
+		"aaronhallaert/advanced-git-search.nvim",
+		cmd = { "AdvancedGitSearch" },
+		config = function()
+			require("advanced_git_search.fzf").setup({
+				-- Insert Config here
+			})
+		end,
+		dependencies = {
+			{
+				"nvim-telescope/telescope.nvim",
+				-- to show diff splits and open commits in browser
+				"tpope/vim-fugitive",
+				-- to open commits in browser with fugitive
+				"tpope/vim-rhubarb",
+				-- optional: to replace the diff from fugitive with diffview.nvim
+				-- (fugitive is still needed to open in browser)
+				-- "sindrets/diffview.nvim",
+			},
+		},
+	},
 }

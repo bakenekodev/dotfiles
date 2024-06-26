@@ -34,8 +34,8 @@ zinit light zsh-users/zsh-syntax-highlighting
 zinit light zsh-users/zsh-completions
 zinit light zsh-users/zsh-autosuggestions
 zinit light Aloxaf/fzf-tab
+zinit light aeons/omz-git
 
-zinit snippet OMZP::git
 zinit snippet OMZP::rails
 
 autoload -U compinit && compinit
@@ -45,7 +45,12 @@ zinit cdreplay -q
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$HOME/homebrew/bin:$PATH
 export PATH="/Users/mariusbitca/.asdf/shims:$PATH"
-export PATH=/Users/mariusbitca/.local/bin:/Users/mariusbitca/.cargo/bin:$HOME/homebrew/bin:$PATH
+export PATH=/Users/mariusbitca/.cargo/bin:$HOME/homebrew/bin:$PATH
+
+# autojump needs to be in the path for this to work
+zinit snippet OMZP::autojump
+
+
 export PATH="/Users/mariusbitca/homebrew/sbin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/Applications/Visual Studio Code.app/Contents/Resources/app/bin:$PATH"
@@ -54,6 +59,8 @@ export PATH="$HOME/go/bin:$PATH"
 export PATH="$$HOME/.cargo/bin:$PATH"
 export PATH="/Users/mariusbitca/.gem/ruby/3.0.0/bin:$PATH"
 export PATH="/Users/mariusbitca/homebrew/opt/openssl@3/bin:$PATH"
+export PATH="$HOME/Documents/nvim/bin:$PATH" # nvim 0.11.0
+export PATH="$HOME/Documents/nvim10/bin:$PATH" # nvim 0.10.0
 
 export HOMEBREW_NO_AUTO_UPDATE=1
 export HOMEBREW_CELLAR="$HOME/homebrew/Cellar"
