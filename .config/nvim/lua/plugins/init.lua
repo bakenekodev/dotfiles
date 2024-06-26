@@ -306,4 +306,5 @@ return {
 			},
 		},
 	},
+	{ "shaunsingh/moonlight.nvim" },
 }
