@@ -3,7 +3,7 @@ return {
 	{
 		"mcchrish/zenbones.nvim",
 		dependencies = "rktjmp/lush.nvim",
-		lazy = true,
+		lazy = false,
 	},
 
 	-- core
@@ -44,7 +44,6 @@ return {
 			"nvim-lua/plenary.nvim",
 			"nvim-tree/nvim-web-devicons", -- not strictly required, but recommended
 			"MunifTanjim/nui.nvim",
-			"3rd/image.nvim", -- Optional image support in preview window: See `# Preview Mode` for more information
 		},
 		opts = {
 			filesystem = {
@@ -98,7 +97,6 @@ return {
 		opts = { open_cmd = "noswapfile vnew" },
   -- stylua: ignore
   keys = {
-    { "<leader>sr", function() require("spectre").open() end, desc = "Replace in files (Spectre)" },
   },
 	},
 	{
@@ -158,7 +156,7 @@ return {
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		opts = {
 			sections = {
-				lualine_c = { { "filename", path = 1 } },
+				lualine_c = { { "filename", path = 3 } },
 			},
 		},
 	},
@@ -202,20 +200,20 @@ return {
 	},
 	{ "pechorin/any-jump.vim" },
 	{ "akinsho/toggleterm.nvim", version = "*", opts = {} },
-	{
-		"nvim-neotest/neotest",
-		lazy = true,
-		dependencies = {
-			"olimorris/neotest-rspec",
-		},
-		config = function()
-			require("neotest").setup({
-				adapters = {
-					require("neotest-rspec"),
-				},
-			})
-		end,
-	},
+	-- {
+	-- 	"nvim-neotest/neotest",
+	-- 	lazy = true,
+	-- 	dependencies = {
+	-- 		"olimorris/neotest-rspec",
+	-- 	},
+	-- 	config = function()
+	-- 		require("neotest").setup({
+	-- 			adapters = {
+	-- 				require("neotest-rspec"),
+	-- 			},
+	-- 		})
+	-- 	end,
+	-- },
 	-- nvim v0.8.0
 	{
 		{
@@ -249,41 +247,41 @@ return {
 		-- use opts = {} for passing setup options
 		-- this is equalent to setup({}) function
 	},
-	{ "andersevenrud/nvim_context_vt", opts = {
-		min_rows = 7,
-	} },
+	-- { "andersevenrud/nvim_context_vt", opts = {
+	-- 	min_rows = 7,
+	-- } },
 	{ "mcchrish/zenbones.nvim", dependencies = "rktjmp/lush.nvim" },
-	{
-		"epwalsh/obsidian.nvim",
-		version = "*", -- recommended, use latest release instead of latest commit
-		lazy = true,
-		ft = "markdown",
-		-- Replace the above line with this if you only want to load obsidian.nvim for markdown files in your vault:
-		-- event = {
-		--   -- If you want to use the home shortcut '~' here you need to call 'vim.fn.expand'.
-		--   -- E.g. "BufReadPre " .. vim.fn.expand "~" .. "/my-vault/**.md"
-		--   "BufReadPre path/to/my-vault/**.md",
-		--   "BufNewFile path/to/my-vault/**.md",
-		-- },
-		dependencies = {
-			-- Required.
-			"nvim-lua/plenary.nvim",
-
-			-- see below for full list of optional dependencies 👇
-		},
-		opts = {
-			workspaces = {
-				{
-					name = "personal",
-					path = "~/vaults/personal",
-				},
-				{
-					name = "work",
-					path = "~/vaults/work",
-				},
-			},
-		},
-	},
+	-- {
+	-- 	"epwalsh/obsidian.nvim",
+	-- 	version = "*", -- recommended, use latest release instead of latest commit
+	-- 	lazy = true,
+	-- 	ft = "markdown",
+	-- 	-- Replace the above line with this if you only want to load obsidian.nvim for markdown files in your vault:
+	-- 	-- event = {
+	-- 	--   -- If you want to use the home shortcut '~' here you need to call 'vim.fn.expand'.
+	-- 	--   -- E.g. "BufReadPre " .. vim.fn.expand "~" .. "/my-vault/**.md"
+	-- 	--   "BufReadPre path/to/my-vault/**.md",
+	-- 	--   "BufNewFile path/to/my-vault/**.md",
+	-- 	-- },
+	-- 	dependencies = {
+	-- 		-- Required.
+	-- 		"nvim-lua/plenary.nvim",
+	--
+	-- 		-- see below for full list of optional dependencies 👇
+	-- 	},
+	-- 	opts = {
+	-- 		workspaces = {
+	-- 			{
+	-- 				name = "personal",
+	-- 				path = "~/vaults/personal",
+	-- 			},
+	-- 			{
+	-- 				name = "work",
+	-- 				path = "~/vaults/work",
+	-- 			},
+	-- 		},
+	-- 	},
+	-- },
 
 	{
 		"aaronhallaert/advanced-git-search.nvim",
@@ -299,7 +297,6 @@ return {
 				-- to show diff splits and open commits in browser
 				"tpope/vim-fugitive",
 				-- to open commits in browser with fugitive
-				"tpope/vim-rhubarb",
 				-- optional: to replace the diff from fugitive with diffview.nvim
 				-- (fugitive is still needed to open in browser)
 				-- "sindrets/diffview.nvim",
@@ -307,4 +304,16 @@ return {
 		},
 	},
 	{ "shaunsingh/moonlight.nvim" },
+	{
+		"shumphrey/fugitive-gitlab.vim",
+		dependencies = { "tpope/vim-fugitive" },
+		config = function()
+			vim.g.fugitive_gitlab_domains = {
+				"git@git.saltedge.com:saltedge/bucket.git",
+				"https://git.saltedge.com",
+			}
+		end,
+	},
+	{ "mihyaeru21/nvim-lspconfig-bundler" },
+	{ "nvim-treesitter/nvim-treesitter-context" },
 }

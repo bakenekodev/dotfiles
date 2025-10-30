@@ -44,8 +44,8 @@ zinit cdreplay -q
  
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$HOME/homebrew/bin:$PATH
-export PATH="/Users/mariusbitca/.asdf/shims:$PATH"
-export PATH=/Users/mariusbitca/.cargo/bin:$HOME/homebrew/bin:$PATH
+# export PATH="/Users/mariusbitca/.asdf/shims:$PATH"
+export PATH=$HOME/homebrew/bin:$PATH
 
 # autojump needs to be in the path for this to work
 zinit snippet OMZP::autojump
@@ -55,9 +55,8 @@ export PATH="/Users/mariusbitca/homebrew/sbin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/Applications/Visual Studio Code.app/Contents/Resources/app/bin:$PATH"
 export PATH="/Users/mariusbitca/homebrew/Cellar/postgresql@10/10.22_6/bin:$HOME/homebrew/Cellar/libpq/14.5/include/:$PATH"
-export PATH="$HOME/go/bin:$PATH"
-export PATH="$$HOME/.cargo/bin:$PATH"
-export PATH="/Users/mariusbitca/.gem/ruby/3.0.0/bin:$PATH"
+# export PATH="$HOME/go/bin:$PATH"
+# export PATH="$$HOME/.cargo/bin:$PATH"
 export PATH="/Users/mariusbitca/homebrew/opt/openssl@3/bin:$PATH"
 export PATH="$HOME/Documents/nvim/bin:$PATH" # nvim 0.11.0
 export PATH="$HOME/Documents/nvim10/bin:$PATH" # nvim 0.10.0
@@ -70,14 +69,9 @@ export FREEDESKTOP_MIME_TYPES_PATH="$HOME/Documents/freedektop.org.xml"
 export GOPATH="$HOME/go"
 export RUBYOPT="-W0"
 # export COVERAGE=true
-export FEATURE=true
+# export FEATURE=true
 
 export EDITOR='nvim'
-
-# nvm
-export NVM_DIR="$HOME/.nvm"
-  [ -s "/Users/mariusbitca/homebrew/opt/nvm/nvm.sh" ] && \. "/Users/mariusbitca/homebrew/opt/nvm/nvm.sh"  # This loads nvm
-  [ -s "/Users/mariusbitca/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/Users/mariusbitca/homebrew/opt/nvm/etc/bash_completion.d/nvm"
 
 HISTSIZE=5000
 HISTFILE=~/.zsh_history
@@ -132,7 +126,7 @@ alias ll='eza -l --icons'
 alias ls='eza --icons'
 alias la='eza -la --icons'
 alias sjs='nvim $(bundle info saltjs --path)'
-alias scmn='nvim $(bundle info salt-common --path)'
+alias scmn='cd $(bundle info salt-common --path) && nvim .'
 alias bi='brew install'
 alias zrc='nvim ~/.zshrc'
 alias gmm='gcmsg'
@@ -144,19 +138,23 @@ alias b='btop'
 alias t='RUBYOPT="-W0" FEATURE=true bundle exec rspec '
 alias dbr='git branch -D '
 alias push='sup && ggpush'
+alias gpush='push && spush && sw'
 alias lint="time node_modules/.bin/coffeelint app/assets/javascripts && time node_modules/@coffeelint/cli/bin/coffeelint app/frontend"
 alias st="HEADLESS=false at"
 alias at="DRIVER=apparition t"
 alias cop="zsh ~/Documents/sh-scripts/rubocop.sh"
-alias kbuck="lsof -t -i tcp:5000 | xargs kill"
-alias kth="lsof -t -i tcp:6000 | xargs kill"
-alias ks="lsof -t -i tcp:4321 | xargs kill"
+alias kbuck="lsof -t -i tcp:5000 | xargs kill -9"
+alias kth="lsof -t -i tcp:6000 | xargs kill -9"
+alias ks="lsof -t -i tcp:4321 | xargs kill -9"
 alias pmrs="se deploy --create-mr bucket production"
 alias dst="se deploy bucket s"
 alias dpr="se deploy bucket p"
 alias n="nvim"
 alias g="lazygit"
 alias dots="nvim ~/dotfiles"
+alias rmf="gc master -- "
+alias rsf="gc STAGING -- "
+
 
 function gsa() {
   git stash apply stash@{"$1"}
@@ -170,6 +168,15 @@ function sw() {
     branch="${branch}-S"
   fi
   gc ${branch}
+}
+
+function srb() {
+  version_string=`asdf current ruby`
+  if [[ $version_string == *"2.7.6"* ]]; then
+    asdf local ruby 3.1.3
+  else
+    asdf local ruby 2.7.6
+  fi
 }
 
 # SE integration
@@ -197,3 +204,6 @@ eval "$(fzf --zsh)"
 # else
 #   pokemon-colorscripts -r --no-title
 # fi
+eval "$(/Users/mariusbitca/.local/bin/mise activate zsh)"
+# eval "$(/Users/mariusbitca/.local/bin/mise activate --shims)"
+

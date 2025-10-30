@@ -68,15 +68,21 @@ opt.fillchars = {
 	eob = " ",
 }
 
+-- local opts = {
+-- 	install = {
+-- 		colorscheme = { "noirbuddy" },
+-- 	},
+-- }
 require("lazy").setup("plugins")
 require("neodev").setup({})
 require("telescope").load_extension("fzf")
 
 -- base
 
--- vim.cmd("set background=light")
-vim.cmd("colorscheme moonlight")
+vim.cmd("set background=light")
+vim.cmd("colorscheme duckbones")
 vim.cmd("set number")
+vim.cmd("set wrap")
 
 -- plugins
 
@@ -85,52 +91,66 @@ require("mason").setup()
 require("mason-lspconfig").setup()
 
 -- language servers
-local lspconfig = require("lspconfig")
+-- require("lspconfig-bundler").setup({
+-- 	only_bundler = true,
+-- })
 -- lspconfig.ruby_ls.setup({})
-lspconfig.solargraph.setup({})
-lspconfig.rust_analyzer.setup({})
-lspconfig.zls.setup({})
+vim.lsp.enable("solargraph")
+vim.lsp.enable("lua_ls")
 
-lspconfig.lua_ls.setup({
-	settings = {
-		Lua = {
-			completion = {
-				callSnippet = "Replace",
-			},
-		},
-	},
-})
+-- lspconfig.rust_analyzer.setup({})
+-- lspconfig.zls.setup({})
+--
+-- lspconfig.lua_ls.setup({
+-- 	settings = {
+-- 		Lua = {
+-- 			completion = {
+-- 				callSnippet = "Replace",
+-- 			},
+-- 		},
+-- 	},
+-- })
 
 require("conform").setup({
+	format_after_save = {
+		lsp_format = "never",
+	},
 	formatters_by_ft = {
 		lua = { "stylua" },
 		-- Conform will run multiple formatters sequentially
 		ruby = { "rubocop" },
 	},
+	formatters = {
+		rubocop = {
+			command = "bundle exec rubocop",
+			lsp_format = "never",
+			-- args = { "--server", "--auto-correct-all", "--stderr", "--force-exclusion", "--stdin", "$FILENAME" },
+		},
+	},
 })
 
 local slow_format_filetypes = { ".rb" }
-require("conform").setup({
-	format_on_save = function(bufnr)
-		if slow_format_filetypes[vim.bo[bufnr].filetype] then
-			return
-		end
-		local function on_format(err)
-			if err and err:match("timeout$") then
-				slow_format_filetypes[vim.bo[bufnr].filetype] = true
-			end
-		end
-
-		return { timeout_ms = 200, lsp_fallback = true }, on_format
-	end,
-
-	format_after_save = function(bufnr)
-		if not slow_format_filetypes[vim.bo[bufnr].filetype] then
-			return
-		end
-		return { lsp_fallback = true }
-	end,
-})
+-- require("conform").setup({
+-- 	format_on_save = function(bufnr)
+-- 		if slow_format_filetypes[vim.bo[bufnr].filetype] then
+-- 			return
+-- 		end
+-- 		local function on_format(err)
+-- 			if err and err:match("timeout$") then
+-- 				slow_format_filetypes[vim.bo[bufnr].filetype] = true
+-- 			end
+-- 		end
+--
+-- 		return { timeout_ms = 200, lsp_format = "never" }, on_format
+-- 	end,
+--
+-- 	format_after_save = function(bufnr)
+-- 		if not slow_format_filetypes[vim.bo[bufnr].filetype] then
+-- 			return
+-- 		end
+-- 		return { lsp_format = "never" }
+-- 	end,
+-- })
 
 -- keybindings
 
@@ -165,67 +185,124 @@ vim.keymap.set({ "n" }, "gd", "<cmd>lua vim.lsp.buf.definition()<cr>", { desc = 
 
 local wk = require("which-key")
 
-wk.register({
-	["<leader>"] = {
-		p = {
-			name = "Plugins",
-			o = { "<cmd>Lazy<cr>", "Open" },
-			i = { "<cmd>Lazy install<cr>", "Install" },
-		},
-		s = {
-			name = "Find",
-			f = { "<cmd>FzfLua files<cr>", "Files" },
-			w = { "<cmd>FzfLua grep<cr>", "Word" },
-			t = { "<cmd>FzfLua grep_visual<cr>", "Text" },
-			r = { "<cmd>Telescope oldfiles<cr>", "Recent" },
-		},
-		g = {
-			name = "Git",
-			g = { "<cmd>LazyGit<cr>", "Lazygit" },
-			d = { "<cmd>Gitsigns diffthis<cr>", "Diff" },
-			r = { "<cmd>Gitsigns reset_hunk<cr>", "Reset buffer" },
-			R = { "<cmd>Gitsigns reset_buffer<cr>", "Reset buffer" },
-			b = { "<cmd>Gitsigns blame_line<cr>", "Blame" },
-			B = { "<cmd>Gitsigns toggle_current_line_blame<cr>", "Line blame" },
-			p = { "<cmd>Gitsigns preview_hunk<cr>", "Preview" },
-			P = { "<cmd>Gitsigns preview_hunk_inline<cr>", "Inline preview" },
-			j = { "<cmd>Gitsigns next_hunk<cr>", "Next hunk" },
-			o = { "<cmd>Telescope git_status<cr>", "Open" },
-		},
-		b = {
-			name = "Buffers",
-			c = { "<cmd>bw<cr>", "Close" },
-		},
-		l = {
-			name = "LSP",
-			s = { "<cmd>Telescope lsp_document_symbols<cr>", "Buffer symbols" },
-		},
-		t = {
-			name = "Test",
-			b = { "<cmd>lua require('neotest').run.run()<cr>", "Nearest" },
-			f = { "<cmd>lua require('neotest').run.run(vim.fn.expand('%'))<cr>", "File" },
-			i = { "<cmd>lua require('neotest').output.open()<cr>", "Inspect" },
-			n = { "<cmd>lua require('neotest').jump.next({ status = 'failed' })<CR>", "Next" },
-			o = { "<cmd>lua require('neotest').su.next({ status = 'passed' })<CR>", "Next" },
-			t = {
-				function()
-					vim.cmd("w")
-					local file = vim.fn.expand("%") .. ":" .. vim.fn.line(".")
-					vim.cmd("TermExec direction=float cmd='t " .. file .. "'")
-				end,
-				"Line with bp",
-			},
-			j = { "<cmd>A<cr>", "Jump" },
-		},
+wk.add({
+	{ "<leader>c", "<cmd>BufferClose<cr>", desc = "Close" },
+	{ "<leader>e", "<cmd>Neotree<cr>", desc = "Tree" },
+	{ "<leader>f", "<cmd>FzfLua files<cr>", desc = "Files" },
+	{ "<leader>h", "<cmd>noh<cr>", desc = "Turn off highlighting" },
+	{ "<leader>q", "<cmd>q<cr>", desc = "Quit" },
+	{ "<leader>r", "<cmd>lua require('ror.commands').list_commands()<cr>", desc = "RoR Menu" },
+	{ "<leader>w", "<cmd>w<cr>", desc = "Save" },
+	{ "<leader>b", group = "Buffers" },
+	{ "<leader>bc", "<cmd>bw<cr>", desc = "Close" },
+	{ "<leader>g", group = "Git" },
+	{ "<leader>gB", "<cmd>Gitsigns toggle_current_line_blame<cr>", desc = "Line blame" },
+	{ "<leader>gP", "<cmd>Gitsigns preview_hunk_inline<cr>", desc = "Inline preview" },
+	{ "<leader>gR", "<cmd>Gitsigns reset_buffer<cr>", desc = "Reset buffer" },
+	{ "<leader>gb", "<cmd>Gitsigns blame_line<cr>", desc = "Blame" },
+	{ "<leader>gc", "<cmd>DiffviewClose<cr>", desc = "Close diff" },
+	{ "<leader>gd", "<cmd>DiffviewOpen<cr>", desc = "Diff" },
+	{ "<leader>gf", "<cmd>DiffviewFileHistory %<cr>", desc = "File history" },
+	{ "<leader>gg", "<cmd>LazyGit<cr>", desc = "Lazygit" },
+	{ "<leader>gj", "<cmd>Gitsigns next_hunk<cr>", desc = "Next hunk" },
+	{ "<leader>go", "<cmd>Telescope git_status<cr>", desc = "Open" },
+	{ "<leader>gp", "<cmd>Gitsigns preview_hunk<cr>", desc = "Preview" },
+	{ "<leader>gr", "<cmd>Gitsigns reset_hunk<cr>", desc = "Reset buffer" },
+	{ "<leader>l", group = "LSP" },
+	{ "<leader>lS", "<cmd>Telescope lsp_workspace_symbols<cr>", desc = "Workspace symbols" },
+	{ "<leader>ls", "<cmd>Telescope lsp_document_symbols<cr>", desc = "Buffer symbols" },
+	{ "<leader>p", group = "Plugins" },
+	{ "<leader>pi", "<cmd>Lazy install<cr>", desc = "Install" },
+	{ "<leader>po", "<cmd>Lazy<cr>", desc = "Open" },
+	{ "<leader>s", group = "Find" },
+	{ "<leader>sb", "<cmd>Telescope buffers<cr>", desc = "Buffers" },
+	{ "<leader>sf", "<cmd>FzfLua files<cr>", desc = "Files" },
+	{ "<leader>sr", "<cmd>Telescope oldfiles<cr>", desc = "Recent" },
+	{ "<leader>st", "<cmd>FzfLua grep_visual<cr>", desc = "Text" },
+	{ "<leader>sw", "<cmd>FzfLua grep<cr>", desc = "Word" },
+	{ "<leader>t", group = "Test" },
+	{ "<leader>tb", "<cmd>lua require('neotest').run.run()<cr>", desc = "Nearest" },
+	{ "<leader>tf", "<cmd>lua require('neotest').run.run(vim.fn.expand('%'))<cr>", desc = "File" },
+	{ "<leader>ti", "<cmd>lua require('neotest').output.open()<cr>", desc = "Inspect" },
+	{ "<leader>tj", "<cmd>A<cr>", desc = "Jump" },
+	{ "<leader>tn", "<cmd>lua require('neotest').jump.next({ status = 'failed' })<CR>", desc = "Next" },
+	{ "<leader>to", "<cmd>lua require('neotest').su.next({ status = 'passed' })<CR>", desc = "Next" },
+	{
+		"<leader>tt",
+		function()
+			vim.cmd("w")
+			local file = vim.fn.expand("%") .. ":" .. vim.fn.line(".")
+			vim.cmd("TermExec direction=float cmd='t " .. file .. "'")
+		end,
+		desc = "Line with bp",
 	},
 })
 
-wk.register({
-	["<leader>r"] = { "<cmd>lua require('ror.commands').list_commands()<cr>", "RoR Menu" },
-	["<leader>c"] = { "<cmd>BufferClose<cr>", "Close" },
-	["<leader>f"] = { "<cmd>FzfLua files<cr>", "Files" },
-	["<leader>h"] = { "<cmd>noh<cr>", "Turn off highlighting" },
-	["<leader>e"] = { "<cmd>Neotree<cr>", "Tree" },
-	["<leader>w"] = { "<cmd>w<cr>", "Save" },
-	["<leader>q"] = { "<cmd>q<cr>", "Quit" },
-})
+-- wk.register({
+-- 	["<leader>"] = {
+-- 		p = {
+-- 			name = "Plugins",
+-- 			o = { "<cmd>Lazy<cr>", "Open" },
+-- 			i = { "<cmd>Lazy install<cr>", "Install" },
+-- 		},
+-- 		s = {
+-- 			name = "Find",
+-- 			f = { "<cmd>FzfLua files<cr>", "Files" },
+-- 			w = { "<cmd>FzfLua grep<cr>", "Word" },
+-- 			t = { "<cmd>FzfLua grep_visual<cr>", "Text" },
+-- 			r = { "<cmd>Telescope oldfiles<cr>", "Recent" },
+-- 			b = { "<cmd>Telescope buffers<cr>", "Buffers" },
+-- 		},
+-- 		g = {
+-- 			name = "Git",
+-- 			g = { "<cmd>LazyGit<cr>", "Lazygit" },
+-- 			d = { "<cmd>DiffviewOpen<cr>", "Diff" },
+-- 			c = { "<cmd>DiffviewClose<cr>", "Close diff" },
+-- 			f = { "<cmd>DiffviewFileHistory %<cr>", "File history" },
+-- 			r = { "<cmd>Gitsigns reset_hunk<cr>", "Reset buffer" },
+-- 			R = { "<cmd>Gitsigns reset_buffer<cr>", "Reset buffer" },
+-- 			b = { "<cmd>Gitsigns blame_line<cr>", "Blame" },
+-- 			B = { "<cmd>Gitsigns toggle_current_line_blame<cr>", "Line blame" },
+-- 			p = { "<cmd>Gitsigns preview_hunk<cr>", "Preview" },
+-- 			P = { "<cmd>Gitsigns preview_hunk_inline<cr>", "Inline preview" },
+-- 			j = { "<cmd>Gitsigns next_hunk<cr>", "Next hunk" },
+-- 			o = { "<cmd>Telescope git_status<cr>", "Open" },
+-- 		},
+-- 		b = {
+-- 			name = "Buffers",
+-- 			c = { "<cmd>bw<cr>", "Close" },
+-- 		},
+-- 		l = {
+-- 			name = "LSP",
+-- 			s = { "<cmd>Telescope lsp_document_symbols<cr>", "Buffer symbols" },
+-- 			S = { "<cmd>Telescope lsp_workspace_symbols<cr>", "Workspace symbols" },
+-- 		},
+-- 		t = {
+-- 			name = "Test",
+-- 			b = { "<cmd>lua require('neotest').run.run()<cr>", "Nearest" },
+-- 			f = { "<cmd>lua require('neotest').run.run(vim.fn.expand('%'))<cr>", "File" },
+-- 			i = { "<cmd>lua require('neotest').output.open()<cr>", "Inspect" },
+-- 			n = { "<cmd>lua require('neotest').jump.next({ status = 'failed' })<CR>", "Next" },
+-- 			o = { "<cmd>lua require('neotest').su.next({ status = 'passed' })<CR>", "Next" },
+-- 			t = {
+-- 				function()
+-- 					vim.cmd("w")
+-- 					local file = vim.fn.expand("%") .. ":" .. vim.fn.line(".")
+-- 					vim.cmd("TermExec direction=float cmd='t " .. file .. "'")
+-- 				end,
+-- 				"Line with bp",
+-- 			},
+-- 			j = { "<cmd>A<cr>", "Jump" },
+-- 		},
+-- 	},
+-- })
+--
+-- wk.register({
+-- 	["<leader>r"] = { "<cmd>lua require('ror.commands').list_commands()<cr>", "RoR Menu" },
+-- 	["<leader>c"] = { "<cmd>BufferClose<cr>", "Close" },
+-- 	["<leader>f"] = { "<cmd>FzfLua files<cr>", "Files" },
+-- 	["<leader>h"] = { "<cmd>noh<cr>", "Turn off highlighting" },
+-- 	["<leader>e"] = { "<cmd>Neotree<cr>", "Tree" },
+-- 	["<leader>w"] = { "<cmd>w<cr>", "Save" },
+-- 	["<leader>q"] = { "<cmd>q<cr>", "Quit" },
+-- })

@@ -16,7 +16,7 @@ if defined?(PryByebug)
   Pry.commands.alias_command 'x', 'exit'
 end
 
-def shard(&block); Tool::DatabaseManager.with_master("shard2", &block); end 
+def shard2(&block); Sharding::DatabaseManager.with_master("shard2", &block); end 
 
 def track(&block); start = Process.clock_gettime(Process::CLOCK_MONOTONIC); yield; Process.clock_gettime(Process::CLOCK_MONOTONIC) - start; end
 
