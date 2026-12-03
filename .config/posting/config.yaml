@@ -1,0 +1,20 @@
+# Binding IDs come from the `id=` on each Binding in posting's app.py.
+# `super+enter` is what Textual reports for cmd+enter over the kitty keyboard
+# protocol. ctrl+j is kept as a fallback for terminals that don't speak it.
+keymap:
+  send-request: super+enter,ctrl+j
+  search-requests: super+f,ctrl+shift+p
+  open-in-pager: super+i,f3,ctrl+P
+
+# f3 / ctrl+P on a text area. JSON goes to nvim; everything else - HTML error
+# pages, consent screens - goes to the browser. Absolute paths: posting runs
+# these through shlex.split and subprocess, so `~` is not expanded.
+pager_json: nvim
+pager: /Users/mariusbitca/.local/bin/posting-open-html
+
+focus:
+  on_startup: collection
+  on_request_open: body
+  # Move into the response body when one arrives, so f3/f4 and the vim motions
+  # in the read-only response area work without a manual tab switch.
+  on_response: body

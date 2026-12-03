@@ -17,7 +17,26 @@ if defined?(PryByebug)
 end
 
 def shard2(&block); Sharding::DatabaseManager.with_master("shard2", &block); end 
+def shard3(&block); Sharding::DatabaseManager.with_master("shard3", &block); end 
+
+def run_daily(*login_ids)
+  login_ids = login_ids.flatten
+  start_times = []
+  Sharding::DatabaseManager.with_master("shard2") do
+    login_ids.each do |login_id|
+      login = Login.find(login_id)
+      login.last_attempt.update(updated_at: 6.hours.ago)
+      login.automatic_refresh_connection.update(last_automatic_refresh_at: 6.hours.ago)
+      start_times << login.provider.refresh_start_time
+    rescue => e
+      puts "Error: #{e.message}"
+    end
+  end
+  start_times.uniq.each do |time|
+    Updaters::Scheduler.perform_async(hour: time)
+  end
+end
 
 def track(&block); start = Process.clock_gettime(Process::CLOCK_MONOTONIC); yield; Process.clock_gettime(Process::CLOCK_MONOTONIC) - start; end
 
-def routes; Rails.application.routes.url_helpers; end
+#def routes; Rails.application.routes.url_helpers; end

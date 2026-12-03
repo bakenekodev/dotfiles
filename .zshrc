@@ -68,10 +68,12 @@ export HOMEBREW_CASK_OPTS="--appdir=~/Applications"
 export FREEDESKTOP_MIME_TYPES_PATH="$HOME/Documents/freedektop.org.xml"
 export GOPATH="$HOME/go"
 export RUBYOPT="-W0"
+export OVERCOMMIT_NO_VERIFY=1
 # export COVERAGE=true
 # export FEATURE=true
 
 export EDITOR='nvim'
+export NEOVIM_BIN=$(mise which nvim)
 
 HISTSIZE=5000
 HISTFILE=~/.zsh_history
@@ -147,6 +149,7 @@ alias kbuck="lsof -t -i tcp:5000 | xargs kill -9"
 alias kth="lsof -t -i tcp:6000 | xargs kill -9"
 alias ks="lsof -t -i tcp:4321 | xargs kill -9"
 alias pmrs="se deploy --create-mr bucket production"
+alias mrs="se deploy --create-mr"
 alias dst="se deploy bucket s"
 alias dpr="se deploy bucket p"
 alias n="nvim"
@@ -154,6 +157,8 @@ alias g="lazygit"
 alias dots="nvim ~/dotfiles"
 alias rmf="gc master -- "
 alias rsf="gc STAGING -- "
+alias lsh="lazyssh"
+alias cb="cd ~/Documents/bucket && claude --add-dir=~/Documents/thief"
 
 
 function gsa() {
@@ -180,14 +185,25 @@ function srb() {
 }
 
 # SE integration
-[ -f ~/.se-zsh.sh ] && source ~/.se-zsh.sh
+[ -f ~/.se/zsh.sh ] && source ~/.se/zsh.sh
 
 function spush() {
   branch=`git branch --show`
-  gc ${branch}-S
+  gc "${branch}-S"
   sup
   gm ${branch}
   ggpush
+}
+
+tc() {
+  local files=($(
+    { git diff --name-only --diff-filter=ACMR --cached -- '*_spec.rb'
+      git diff --name-only --diff-filter=ACMR -- '*_spec.rb'
+      git ls-files --others --exclude-standard -- '*_spec.rb'
+    } | sort -u
+  ))
+  (( ${#files[@]} == 0 )) && { echo "no changed specs"; return 1; }
+  FEATURE=true bundle exec parallel_rspec -n 4 "${files[@]}"
 }
 
 ulimit -n 4096
@@ -204,6 +220,13 @@ eval "$(fzf --zsh)"
 # else
 #   pokemon-colorscripts -r --no-title
 # fi
-eval "$(/Users/mariusbitca/.local/bin/mise activate zsh)"
 # eval "$(/Users/mariusbitca/.local/bin/mise activate --shims)"
 
+eval "$(/Users/mariusbitca/.local/bin/mise activate zsh)"
+
+# Added by codebase-memory-mcp install
+export PATH="/Users/mariusbitca/.local/bin:$PATH"
+export OMO_DISABLE_POSTHOG=1
+# >>> lig post >>>
+eval "$("/opt/homebrew/opt/lig/bin/lig" init zsh post)"
+# <<< lig post <<<

@@ -1,0 +1,12 @@
+# tuxedo config
+theme = Muted Slate
+density = comfortable
+sort = priority
+show_left = true
+show_right = true
+show_line_num = true
+show_status_bar = true
+show_done = false
+show_future = false
+share_token = 13b0e92aadb0209934d5120b30adf751d2710a618b2ff3d609d6af1d5d0cfe91
+share_port = 60156

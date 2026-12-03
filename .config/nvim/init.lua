@@ -12,6 +12,16 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 vim.g.mapleader = " " -- Make sure to set `mapleader` before lazy so your mappings are correct
+vim.g.bullets_set_mappings = 0
+vim.g.bullets_custom_mappings = {
+  {'imap', '<cr>', '<Plug>(bullets-newline)'},
+  {'inoremap', '<C-cr>', '<cr>'},
+  {'nmap', 'o', '<Plug>(bullets-newline)'},
+  {'nmap', '>>', '<Plug>(bullets-demote)'},
+  {'vmap', '>', '<Plug>(bullets-demote)'},
+  {'nmap', '<<', '<Plug>(bullets-promote)'},
+  {'vmap', '<', '<Plug>(bullets-promote)'},
+}
 
 local opt = vim.opt
 opt.termguicolors = true
@@ -58,6 +68,21 @@ opt.virtualedit = "block" -- Allow cursor to move where there is no text in visu
 opt.wildmode = "longest:full,full" -- Command-line completion mode
 opt.winminwidth = 5 -- Minimum window width
 opt.wrap = false -- Disable line wrap
+
+-- opt.foldcolumn = '1' -- '0' is not bad
+-- opt.foldlevel = 99 -- Using ufo provider need a large value, feel free to decrease the value
+-- opt.foldlevelstart = 99
+-- opt.foldenable = true
+
+-- Nice and simple folding:
+vim.o.foldenable = true
+vim.o.foldlevel = 99
+vim.o.foldmethod = "expr"
+vim.o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.o.foldtext = ""
+vim.opt.foldcolumn = "0"
+vim.opt.fillchars:append({fold = " "})
+
 opt.fillchars = {
 	foldopen = "",
 	foldclose = "",
@@ -73,11 +98,27 @@ opt.fillchars = {
 -- 		colorscheme = { "noirbuddy" },
 -- 	},
 -- }
+--
 require("lazy").setup("plugins")
 require("neodev").setup({})
-require("telescope").load_extension("fzf")
+require("telescope")
+
+-- require('ufo').setup({
+--     provider_selector = function(bufnr, filetype, buftype)
+--         return {'treesitter', 'indent'}
+--     end
+-- })
+
+require('nvim-treesitter').install { "lua", "ruby", "markdown", "markdown_inline" }
 
 -- base
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "markdown", "text", "gitcommit" },
+  callback = function()
+    vim.opt_local.spell = true
+  end,
+})
 
 vim.cmd("set background=light")
 vim.cmd("colorscheme duckbones")
@@ -154,6 +195,9 @@ local slow_format_filetypes = { ".rb" }
 
 -- keybindings
 
+-- vim.keymap.set('n', 'zR', require('ufo').openAllFolds)
+-- vim.keymap.set('n', 'zM', require('ufo').closeAllFolds)
+
 vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Go to left window", remap = true })
 vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Go to lower window", remap = true })
 vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Go to upper window", remap = true })
@@ -186,7 +230,7 @@ vim.keymap.set({ "n" }, "gd", "<cmd>lua vim.lsp.buf.definition()<cr>", { desc = 
 local wk = require("which-key")
 
 wk.add({
-	{ "<leader>c", "<cmd>BufferClose<cr>", desc = "Close" },
+	{ "<leader>c", "<cmd>bd<cr>", desc = "Close" },
 	{ "<leader>e", "<cmd>Neotree<cr>", desc = "Tree" },
 	{ "<leader>f", "<cmd>FzfLua files<cr>", desc = "Files" },
 	{ "<leader>h", "<cmd>noh<cr>", desc = "Turn off highlighting" },
@@ -220,6 +264,7 @@ wk.add({
 	{ "<leader>sr", "<cmd>Telescope oldfiles<cr>", desc = "Recent" },
 	{ "<leader>st", "<cmd>FzfLua grep_visual<cr>", desc = "Text" },
 	{ "<leader>sw", "<cmd>FzfLua grep<cr>", desc = "Word" },
+	{ "<leader>sl", "<cmd>FzfLua resume<cr>", desc = "Resume last search" },
 	{ "<leader>t", group = "Test" },
 	{ "<leader>tb", "<cmd>lua require('neotest').run.run()<cr>", desc = "Nearest" },
 	{ "<leader>tf", "<cmd>lua require('neotest').run.run(vim.fn.expand('%'))<cr>", desc = "File" },
@@ -227,6 +272,7 @@ wk.add({
 	{ "<leader>tj", "<cmd>A<cr>", desc = "Jump" },
 	{ "<leader>tn", "<cmd>lua require('neotest').jump.next({ status = 'failed' })<CR>", desc = "Next" },
 	{ "<leader>to", "<cmd>lua require('neotest').su.next({ status = 'passed' })<CR>", desc = "Next" },
+  { "<leader>x", "<cmd>ObsidianToggleCheckbox<cr>", desc = "Toggle checkbox" },
 	{
 		"<leader>tt",
 		function()
@@ -236,6 +282,24 @@ wk.add({
 		end,
 		desc = "Line with bp",
 	},
+  { "<leader>o", "zA", desc = "Toggle all folds", { buffer = true }},
+  { "<leader>O", "za", desc = "Toggle fold", { buffer = true }},
+  {
+    "<leader>0",
+    function()
+      vim.wo.foldlevel = 0
+    end,
+    desc = "Fold level 0",
+    { buffer = true },
+  },
+  {
+    "<leader>1",
+    function()
+      vim.wo.foldlevel = 1
+    end,
+    desc = "Fold level 1",
+    { buffer = true },
+  }
 })
 
 -- wk.register({
