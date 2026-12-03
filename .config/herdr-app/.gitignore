@@ -1,0 +1,28 @@
+# Only my own layouts, mods, keys and settings. Everything else here is written by Herdr
+# (shipped layouts and mods, state, telemetry, sockets) and is rewritten on every start.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE-Apache-2.0.txt
+!/keys.json
+!/settings.json
+
+/layouts/*
+!/layouts/
+!/layouts/my-main.json
+!/layouts/pets.json
+!/layouts/pets.svg
+
+/mods/*
+!/mods/
+!/mods/my-agents/
+!/mods/pets/
+!/mods/kitty/
+!/mods/close-tab/
+!/mods/close-pane/
+
+# Written into every mod folder by Herdr.
+/mods/*/gpui-kit.d.ts
+/mods/*/herdr.d.ts
+/mods/*/jsconfig.json
+/mods/pets/.herdr-pets
