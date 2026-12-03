@@ -542,7 +542,9 @@ export default class Pets extends View {
       return [a.address, tab ? title(many ? { ...tab, named: false } : tab, many ? a : leads.get(a.tab)) : (a.title || a.program?.name || "")];
     }));
     const label = (a) => labels.get(a.address);
-    const detail = new Map(list.map(a => [a.address, /^\d+$/.test(label(a)) ? null : label(a)]));
+    // Only the tab's own position is an automatic name; an agent may be titled "429".
+    const auto = (a) => { const tab = tabs.get(a.tab); return tab ? !tab.named && label(a) === tab.name : /^\d+$/.test(label(a)); };
+    const detail = new Map(list.map(a => [a.address, auto(a) ? null : label(a)]));
     const seen = {};
     for (const a of list) { const k = `${a.space_name}\u0000${detail.get(a.address) ?? ""}`; seen[k] = (seen[k] ?? 0) + 1; }
     for (const a of list) {
