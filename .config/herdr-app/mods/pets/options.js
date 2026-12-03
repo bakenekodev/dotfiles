@@ -6,6 +6,7 @@ export const AGENT_TYPE_STYLES = [
   { id: "badge", label: "Badge on the pet" },
   { id: "inline", label: "Icon before the name" },
   { id: "right", label: "Icon on the right" },
+  { id: "none", label: "Hidden" },
 ];
 export const agentTypeStyle = (value) => (AGENT_TYPE_STYLES.some((s) => s.id === value) ? value : "inline");
 

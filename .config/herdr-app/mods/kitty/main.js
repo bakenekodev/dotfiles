@@ -1,6 +1,6 @@
 import { View, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { theme, window } from "herdr";
+import { theme, window, agents, setBadge, home, readTextFile, writeTextFile, checking } from "herdr";
 
 // A timer, not a native loop: a loop redraws the window every frame, this redraws only on a frame change.
 const TICK_MS = 400;
@@ -19,6 +19,14 @@ export default class Kitty extends View {
     this.frame = "sleep-0";
     this.queue = [];
     cx.timer.every(TICK_MS, (cx) => {
+      const waiting = agents().filter((a) => a.status === "blocked" || a.status === "done").length;
+      const badge = waiting ? String(waiting) : null;
+      if (badge !== this.badge) {
+        setBadge((this.badge = badge));
+        // Read by the Hammerspoon menu bar item.
+        const path = `${home()}/.cache/herdr-attention`;
+        if (!checking()) readTextFile(path).then((old) => writeTextFile(path, String(waiting), old)).catch(() => {});
+      }
       if (window()?.visible === false) return;
       if (!this.queue.length) {
         const event = Math.random() < EVENT_ODDS ? (Math.random() < 0.4 ? WAKE : YAWN) : SLEEP;
